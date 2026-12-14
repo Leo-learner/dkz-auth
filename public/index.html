@@ -3,330 +3,278 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <meta id="theme-color-meta" name="theme-color" content="#F6F8FC" />
   <title>DKZ 统一账号中心</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #0b0e14;
-      --card: #141923;
-      --border: #252e3f;
-      --text: #e6ecf5;
-      --muted: #8b98ad;
-      --accent: #4f8cff;
-      --accent-hover: #3b78eb;
-      --danger: #ef5350;
-      --ok: #34d399;
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <script>
+    try {
+      var t = localStorage.getItem('dkz.THEME');
+      var m = (t === 'dark' || t === 'system' || t === 'light') ? t : 'light';
+      document.documentElement.dataset.theme = m;
+      var dark = m === 'dark' || (m === 'system' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      var meta = document.getElementById('theme-color-meta');
+      if (meta) meta.setAttribute('content', dark ? '#05070E' : '#F6F8FC');
+    } catch (e) {
+      document.documentElement.dataset.theme = 'light';
     }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #151d2e 0%, var(--bg) 60%);
-      color: var(--text);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-    }
-    .card {
-      width: 100%;
-      max-width: 400px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 28px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
-    }
-    .brand {
-      font-size: 13px;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent);
-      font-weight: 600;
-      margin-bottom: 6px;
-    }
-    h1 {
-      margin: 0 0 8px;
-      font-size: 22px;
-      font-weight: 700;
-    }
-    .sub {
-      margin: 0 0 22px;
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.5;
-    }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 20px;
-      background: #0e131c;
-      padding: 4px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
-    .tab {
-      flex: 1;
-      border: 0;
-      background: transparent;
-      color: var(--muted);
-      padding: 8px;
-      border-radius: 7px;
-      cursor: pointer;
-      font-size: 14px;
-      font-weight: 500;
-    }
-    .tab.active {
-      background: var(--card);
-      color: var(--text);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
-    }
-    label {
-      display: block;
-      font-size: 13px;
-      color: var(--muted);
-      margin-bottom: 6px;
-    }
-    input {
-      width: 100%;
-      padding: 11px 12px;
-      margin-bottom: 14px;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: #0d121a;
-      color: var(--text);
-      font-size: 14px;
-      outline: none;
-    }
-    input:focus {
-      border-color: var(--accent);
-    }
-    button.primary {
-      width: 100%;
-      padding: 11px 16px;
-      border: 0;
-      border-radius: 9px;
-      background: var(--accent);
-      color: #fff;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    button.primary:hover { background: var(--accent-hover); }
-    button.secondary {
-      width: 100%;
-      padding: 10px 14px;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      background: transparent;
-      color: var(--text);
-      font-size: 13px;
-      cursor: pointer;
-      margin-top: 10px;
-    }
-    button.danger {
-      border-color: rgba(239, 83, 80, 0.4);
-      color: #ff8a80;
-    }
-    .msg {
-      font-size: 13px;
-      margin-bottom: 14px;
-      padding: 9px 12px;
-      border-radius: 8px;
-      display: none;
-    }
-    .msg.error { display: block; background: rgba(239, 83, 80, 0.14); color: #ff9e9e; border: 1px solid rgba(239, 83, 80, 0.35); }
-    .msg.ok { display: block; background: rgba(52, 211, 153, 0.14); color: #86efac; border: 1px solid rgba(52, 211, 153, 0.35); }
-    .user-box {
-      padding: 12px;
-      border-radius: 10px;
-      background: #0e131c;
-      border: 1px solid var(--border);
-      margin-bottom: 18px;
-      font-size: 13px;
-    }
-    .user-box strong { font-size: 15px; display: block; margin-bottom: 2px; }
-    .hidden { display: none !important; }
-    .divider { height: 1px; background: var(--border); margin: 18px 0; }
-  </style>
+  </script>
+  <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
-  <div class="card">
-    <div class="brand">dkz12345.com</div>
-    <h1 id="title">统一登录</h1>
-    <p class="sub" id="subtitle">使用用户名和密码登录，一次登录即可访问所有 dkz12345.com 站点。</p>
-    <div id="msg" class="msg"></div>
-
-    <div id="auth-view" class="hidden">
-      <div class="tabs" id="tabs">
-        <button class="tab active" id="tab-login" type="button">登录</button>
-        <button class="tab" id="tab-register" type="button">注册</button>
-      </div>
-      <form id="auth-form">
-        <label for="username">用户名</label>
-        <input id="username" name="username" autocomplete="username" required minlength="3" maxlength="32" placeholder="字母、数字、下划线或连字符" />
-        <div id="display-name-wrap" class="hidden">
-          <label for="displayName">昵称（可选）</label>
-          <input id="displayName" name="displayName" maxlength="40" placeholder="对外显示的名称" />
-        </div>
-        <label for="password">密码</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" placeholder="至少 8 位" />
-        <button class="primary" id="submit-btn" type="submit">登录</button>
-      </form>
-    </div>
-
-    <div id="reauth-view" class="hidden">
-      <div class="user-box" id="reauth-user"></div>
-      <form id="reauth-form">
-        <label for="reauth-password">请重新输入密码以确认身份</label>
-        <input id="reauth-password" type="password" autocomplete="current-password" required minlength="8" />
-        <button class="primary" type="submit">验证并继续</button>
-      </form>
-      <button class="secondary" id="reauth-logout" type="button">切换账号</button>
-    </div>
-
-    <div id="account-view" class="hidden">
-      <div class="user-box" id="account-user"></div>
-      <button class="primary hidden" id="continue-btn" type="button">返回刚才的页面</button>
-      <div class="divider"></div>
-      <form id="pw-form">
-        <label for="cur-pw">当前密码</label>
-        <input id="cur-pw" type="password" autocomplete="current-password" required />
-        <label for="new-pw">新密码（至少 8 位）</label>
-        <input id="new-pw" type="password" autocomplete="new-password" required minlength="8" maxlength="128" />
-        <button class="secondary" type="submit">修改密码</button>
-      </form>
-      <button class="secondary" id="logout-btn" type="button">退出登录</button>
-      <button class="secondary danger" id="logout-all-btn" type="button">退出所有设备</button>
-    </div>
+  <!-- Sculpted Corner Aurora Light Fields -->
+  <div class="aurora-stage" aria-hidden="true">
+    <div class="aurora-blob blob-1"></div>
+    <div class="aurora-blob blob-2"></div>
+    <div class="aurora-blob blob-3"></div>
+    <div class="aurora-blob blob-4"></div>
   </div>
 
-  <script>
-    const params = new URLSearchParams(window.location.search);
-    const redirectUrl = params.get('redirect_url') || '';
-    const pathname = window.location.pathname;
-    let mode = pathname === '/register' ? 'register' : 'login';
+  <main class="auth-stage">
+    <!-- Minimalist Boot Indicator -->
+    <div id="boot-pill" class="boot-pill lg-panel" role="status" aria-live="polite">
+      <span class="pulse-dot" aria-hidden="true"></span>
+      <span>正在连接统一账号中心</span>
+    </div>
 
-    const $ = (id) => document.getElementById(id);
-    const showMsg = (text, type = 'error') => {
-      const el = $('msg');
-      el.textContent = text;
-      el.className = 'msg ' + type;
-    };
-    const clearMsg = () => { $('msg').className = 'msg'; };
+    <!-- Single-Layer Crystal Liquid Glass Auth Card -->
+    <section id="auth-card" class="auth-card lg-panel hidden" aria-labelledby="title">
+      <header class="card-topbar">
+        <div class="brand-lockup">
+          <span class="brand-glyph" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3 19.5 6v5.2c0 4.8-3.2 8.2-7.5 9.8-4.3-1.6-7.5-5-7.5-9.8V6L12 3Z"/>
+              <circle cx="12" cy="10.8" r="2.1"/>
+              <path d="M12 12.9v3.1"/>
+            </svg>
+          </span>
+          <div class="brand-meta">
+            <span class="brand-domain">dkz12345.com</span>
+            <span class="brand-tag">统一身份认证</span>
+          </div>
+        </div>
 
-    function safeRedirect(target) {
-      if (!target) return false;
-      try {
-        const u = new URL(target, window.location.origin);
-        const ok =
-          (u.protocol === 'https:' && (u.hostname === 'dkz12345.com' || u.hostname.endsWith('.dkz12345.com'))) ||
-          (u.protocol === 'http:' && (u.hostname === 'localhost' || u.hostname === '127.0.0.1'));
-        if (ok) {
-          window.location.href = u.href;
-          return true;
-        }
-      } catch {}
-      return false;
-    }
+        <button id="theme-toggle" class="glass-icon" type="button" aria-label="外观模式" aria-haspopup="menu" aria-expanded="false" title="外观模式">
+          <svg class="icon-sun" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true">
+            <circle cx="10" cy="10" r="3.2"/>
+            <path d="M10 2.5v1.6M10 15.9v1.6M2.5 10h1.6M15.9 10h1.6M4.7 4.7l1.1 1.1M14.2 14.2l1.1 1.1M15.3 4.7l-1.1 1.1M5.8 14.2l-1.1 1.1"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M15.8 12.6A6.5 6.5 0 0 1 7.4 4.2a6.5 6.5 0 1 0 8.4 8.4Z"/>
+          </svg>
+          <svg class="icon-system" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="14" height="9.5" rx="2"/>
+            <path d="M7.5 16.5h5M10 13.5v3"/>
+          </svg>
+        </button>
+      </header>
 
-    function setTab(nextMode) {
-      mode = nextMode;
-      clearMsg();
-      $('tab-login').classList.toggle('active', mode === 'login');
-      $('tab-register').classList.toggle('active', mode === 'register');
-      $('display-name-wrap').classList.toggle('hidden', mode !== 'register');
-      $('submit-btn').textContent = mode === 'register' ? '注册并登录' : '登录';
-      $('title').textContent = mode === 'register' ? '创建统一账号' : '统一登录';
-      $('password').autocomplete = mode === 'register' ? 'new-password' : 'current-password';
-    }
+      <div class="card-intro">
+        <h1 id="title">统一登录</h1>
+        <p class="sub" id="subtitle">使用用户名和密码登录，一次登录即可访问所有 dkz12345.com 站点。</p>
+        <div id="redirect-pill" class="redirect-pill hidden">
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6.5 3.5H4a1.5 1.5 0 0 0-1.5 1.5v7A1.5 1.5 0 0 0 4 13.5h7a1.5 1.5 0 0 0 1.5-1.5V9.5"/>
+            <path d="M9.5 2.5h4v4"/>
+            <path d="M7.5 8.5 13.5 2.5"/>
+          </svg>
+          <span id="redirect-host"></span>
+        </div>
+      </div>
 
-    $('tab-login').onclick = () => setTab('login');
-    $('tab-register').onclick = () => setTab('register');
+      <div id="msg" class="msg" role="alert" aria-live="polite"></div>
 
-    $('auth-form').onsubmit = async (e) => {
-      e.preventDefault();
-      clearMsg();
-      const body = {
-        username: $('username').value.trim(),
-        password: $('password').value,
-      };
-      if (mode === 'register') body.displayName = $('displayName').value.trim();
-      const res = await fetch(mode === 'register' ? '/api/register' : '/api/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) return showMsg(data.error || '操作失败');
-      if (!safeRedirect(redirectUrl)) window.location.href = '/account';
-    };
+      <!-- Login & Registration View -->
+      <div id="auth-view" class="hidden">
+        <div class="tabs" id="tabs" role="tablist" aria-label="登录或注册">
+          <button class="tab active" id="tab-login" type="button" role="tab" aria-selected="true">登录</button>
+          <button class="tab" id="tab-register" type="button" role="tab" aria-selected="false">注册</button>
+        </div>
 
-    $('reauth-form').onsubmit = async (e) => {
-      e.preventDefault();
-      clearMsg();
-      const res = await fetch('/api/reauth', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ password: $('reauth-password').value }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) return showMsg(data.error || '验证失败');
-      if (!safeRedirect(redirectUrl)) window.location.href = '/account';
-    };
+        <form id="auth-form" class="auth-form">
+          <div class="field">
+            <label for="username">用户名</label>
+            <input id="username" name="username" autocomplete="username" required minlength="3" maxlength="32" placeholder="字母、数字、下划线或连字符" />
+          </div>
 
-    $('pw-form').onsubmit = async (e) => {
-      e.preventDefault();
-      clearMsg();
-      const res = await fetch('/api/change-password', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          currentPassword: $('cur-pw').value,
-          newPassword: $('new-pw').value,
-        }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) return showMsg(data.error || '修改失败');
-      $('cur-pw').value = '';
-      $('new-pw').value = '';
-      showMsg('密码已更新，其他设备会话已失效。', 'ok');
-    };
+          <div id="display-name-wrap" class="field hidden">
+            <label for="displayName">昵称（可选）</label>
+            <input id="displayName" name="displayName" maxlength="40" placeholder="对外显示的名称" />
+          </div>
 
-    const doLogout = async (all) => {
-      await fetch(all ? '/api/logout-all' : '/api/logout', { method: 'POST' });
-      window.location.href = '/login' + (redirectUrl ? '?redirect_url=' + encodeURIComponent(redirectUrl) : '');
-    };
-    $('logout-btn').onclick = () => doLogout(false);
-    $('logout-all-btn').onclick = () => doLogout(true);
-    $('reauth-logout').onclick = () => doLogout(false);
+          <div class="field">
+            <label for="password">密码</label>
+            <div class="input-wrap">
+              <input id="password" name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128" placeholder="至少 8 位" />
+              <button class="pw-toggle" type="button" data-target="password" aria-label="显示密码" aria-pressed="false">
+                <svg class="eye-on" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.2 10s2.8-5 7.8-5 7.8 5 7.8 5-2.8 5-7.8 5-7.8-5-7.8-5Z"/>
+                  <circle cx="10" cy="10" r="2.3"/>
+                </svg>
+                <svg class="eye-off" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 3l14 14"/>
+                  <path d="M8.4 8.5a2.3 2.3 0 0 0 3.1 3.1"/>
+                  <path d="M5.4 5.6C3.5 7 2.2 10 2.2 10s2.8 5 7.8 5c1.5 0 2.8-.4 3.9-1"/>
+                  <path d="M9 5.1c.3 0 .7-.1 1-.1 5 0 7.8 5 7.8 5a12.5 12.5 0 0 1-2.1 2.7"/>
+                </svg>
+              </button>
+            </div>
+            <p id="password-hint" class="field-hint hidden">至少 8 位字符，建议包含字母、数字或符号。</p>
+          </div>
 
-    (async () => {
-      const res = await fetch('/api/me');
-      if (res.ok) {
-        const { user } = await res.json();
-        if (pathname === '/reauth') {
-          $('title').textContent = '安全验证';
-          $('subtitle').textContent = '目标站点需要近期密码验证，请重新输入密码继续。';
-          $('reauth-user').innerHTML = `<strong>${user.name}</strong>@${user.username}`;
-          $('reauth-view').classList.remove('hidden');
-          return;
-        }
-        if (pathname === '/login' && redirectUrl && safeRedirect(redirectUrl)) return;
-        $('title').textContent = '账号中心';
-        $('subtitle').textContent = '已登录 dkz12345.com 统一账号。';
-        $('account-user').innerHTML = `<strong>${user.name}</strong>@${user.username} · ID: ${user.id}`;
-        if (redirectUrl) {
-          $('continue-btn').classList.remove('hidden');
-          $('continue-btn').onclick = () => safeRedirect(redirectUrl);
-        }
-        $('account-view').classList.remove('hidden');
-      } else {
-        setTab(mode);
-        $('auth-view').classList.remove('hidden');
-      }
-    })();
-  </script>
+          <button class="btn primary form-submit" id="submit-btn" type="submit">登录</button>
+        </form>
+      </div>
+
+      <!-- Re-Authentication View -->
+      <div id="reauth-view" class="hidden">
+        <div class="user-box" id="reauth-user"></div>
+        <form id="reauth-form" class="auth-form">
+          <div class="field">
+            <label for="reauth-password">请重新输入密码以确认身份</label>
+            <div class="input-wrap">
+              <input id="reauth-password" type="password" autocomplete="current-password" required minlength="8" placeholder="输入当前账号密码" />
+              <button class="pw-toggle" type="button" data-target="reauth-password" aria-label="显示密码" aria-pressed="false">
+                <svg class="eye-on" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.2 10s2.8-5 7.8-5 7.8 5 7.8 5-2.8 5-7.8 5-7.8-5-7.8-5Z"/>
+                  <circle cx="10" cy="10" r="2.3"/>
+                </svg>
+                <svg class="eye-off" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 3l14 14"/>
+                  <path d="M8.4 8.5a2.3 2.3 0 0 0 3.1 3.1"/>
+                  <path d="M5.4 5.6C3.5 7 2.2 10 2.2 10s2.8 5 7.8 5c1.5 0 2.8-.4 3.9-1"/>
+                  <path d="M9 5.1c.3 0 .7-.1 1-.1 5 0 7.8 5 7.8 5a12.5 12.5 0 0 1-2.1 2.7"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <button class="btn primary form-submit" id="reauth-submit" type="submit">验证并继续</button>
+        </form>
+        <div class="reauth-actions">
+          <button class="btn secondary btn-block btn-sm" id="reauth-logout" type="button">切换账号</button>
+        </div>
+      </div>
+
+      <!-- Account / Profile & Security View -->
+      <div id="account-view" class="hidden">
+        <div class="user-box" id="account-user"></div>
+
+        <button class="btn primary btn-primary has-arrow hidden" id="continue-btn" type="button">
+          <span class="btn-label">返回刚才的页面</span>
+          <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 9h10"/>
+            <path d="m9.5 4.5 4.5 4.5-4.5 4.5"/>
+          </svg>
+        </button>
+
+        <div class="divider"></div>
+
+        <form id="profile-form" class="auth-form">
+          <h2 class="section-title">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="10" cy="7" r="3.2"/>
+              <path d="M4 16.5c.8-2.9 3.1-4.5 6-4.5s5.2 1.6 6 4.5"/>
+            </svg>
+            <span>个人资料</span>
+          </h2>
+          <div class="field">
+            <label for="profile-display-name">显示昵称</label>
+            <div class="inline-row">
+              <input id="profile-display-name" name="displayName" maxlength="40" required placeholder="对外显示的名称" />
+              <button class="btn secondary" id="profile-submit" type="submit">保存</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="divider"></div>
+
+        <form id="pw-form" class="auth-form">
+          <h2 class="section-title">
+            <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="9" width="12" height="8" rx="2"/>
+              <path d="M7 9V6.5a3 3 0 0 1 6 0V9"/>
+            </svg>
+            <span>修改密码</span>
+          </h2>
+          <div class="field">
+            <label for="cur-pw">当前密码</label>
+            <div class="input-wrap">
+              <input id="cur-pw" type="password" autocomplete="current-password" required placeholder="输入当前密码" />
+              <button class="pw-toggle" type="button" data-target="cur-pw" aria-label="显示密码" aria-pressed="false">
+                <svg class="eye-on" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.2 10s2.8-5 7.8-5 7.8 5 7.8 5-2.8 5-7.8 5-7.8-5-7.8-5Z"/>
+                  <circle cx="10" cy="10" r="2.3"/>
+                </svg>
+                <svg class="eye-off" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 3l14 14"/>
+                  <path d="M8.4 8.5a2.3 2.3 0 0 0 3.1 3.1"/>
+                  <path d="M5.4 5.6C3.5 7 2.2 10 2.2 10s2.8 5 7.8 5c1.5 0 2.8-.4 3.9-1"/>
+                  <path d="M9 5.1c.3 0 .7-.1 1-.1 5 0 7.8 5 7.8 5a12.5 12.5 0 0 1-2.1 2.7"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="new-pw">新密码（至少 8 位）</label>
+            <div class="input-wrap">
+              <input id="new-pw" type="password" autocomplete="new-password" required minlength="8" maxlength="128" placeholder="输入新密码" />
+              <button class="pw-toggle" type="button" data-target="new-pw" aria-label="显示密码" aria-pressed="false">
+                <svg class="eye-on" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2.2 10s2.8-5 7.8-5 7.8 5 7.8 5-2.8 5-7.8 5-7.8-5-7.8-5Z"/>
+                  <circle cx="10" cy="10" r="2.3"/>
+                </svg>
+                <svg class="eye-off" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 3l14 14"/>
+                  <path d="M8.4 8.5a2.3 2.3 0 0 0 3.1 3.1"/>
+                  <path d="M5.4 5.6C3.5 7 2.2 10 2.2 10s2.8 5 7.8 5c1.5 0 2.8-.4 3.9-1"/>
+                  <path d="M9 5.1c.3 0 .7-.1 1-.1 5 0 7.8 5 7.8 5a12.5 12.5 0 0 1-2.1 2.7"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <button class="btn secondary btn-block btn-sm" id="pw-submit" type="submit">修改密码</button>
+        </form>
+
+        <div class="divider"></div>
+
+        <div class="action-grid">
+          <button class="btn secondary btn-sm" id="logout-btn" type="button">退出登录</button>
+          <button class="btn secondary danger btn-sm" id="logout-all-btn" type="button">退出所有设备</button>
+        </div>
+      </div>
+
+      <!-- Error / Not Found View -->
+      <div id="error-view" class="error-view hidden">
+        <div class="error-emblem" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 8v4.5"/>
+            <circle cx="12" cy="16" r="0.6" fill="currentColor"/>
+          </svg>
+        </div>
+        <p id="error-code" class="error-code mono">404 NOT FOUND</p>
+        <p id="error-desc" class="error-desc">您访问的页面不存在，或链接已过期。</p>
+        <div class="error-actions">
+          <button class="btn primary hidden" id="error-retry-btn" type="button">重新连接</button>
+          <button class="btn primary" id="error-home-btn" type="button">返回统一登录</button>
+        </div>
+      </div>
+    </section>
+
+    <footer class="auth-footer">
+      <a class="footer-link" href="https://dkz12345.com">返回 dkz12345.com</a>
+      <span class="footer-sep" aria-hidden="true">·</span>
+      <span>单点登录 · 全站通行</span>
+    </footer>
+  </main>
+
+  <!-- 3-Mode Theme Switcher Popover -->
+  <div id="theme-menu" class="popover-menu lg-panel" hidden role="menu" aria-label="外观模式">
+    <button class="menu-item" type="button" data-theme-choice="light" role="menuitemradio" aria-checked="true">亮色（默认）</button>
+    <button class="menu-item" type="button" data-theme-choice="dark" role="menuitemradio" aria-checked="false">深色</button>
+    <button class="menu-item" type="button" data-theme-choice="system" role="menuitemradio" aria-checked="false">跟随系统</button>
+  </div>
+
+  <script src="/app.js"></script>
 </body>
 </html>

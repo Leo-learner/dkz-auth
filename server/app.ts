@@ -387,12 +387,26 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
     index: 'index.html',
   });
 
-  // SPA fallback for /login, /register, /reauth, /account
-  for (const route of ['/login', '/register', '/reauth', '/account']) {
+  // SPA fallback for /login, /register, /reauth, /account, /error
+  for (const route of ['/login', '/register', '/reauth', '/account', '/error']) {
     app.get(route, async (_req, reply) => {
       return reply.sendFile('index.html');
     });
   }
+
+  // Render unified Crystal Liquid Glass error page for browser HTML 404s; keep JSON 404 for APIs
+  app.setNotFoundHandler(async (req, reply) => {
+    const accept = typeof req.headers.accept === 'string' ? req.headers.accept : '';
+    const isApi = req.url.startsWith('/api/') || req.url.startsWith('/.well-known/');
+    if (req.method === 'GET' && !isApi && accept.includes('text/html')) {
+      return reply.code(404).sendFile('index.html');
+    }
+    return reply.code(404).send({
+      message: `Route ${req.method}:${req.url} not found`,
+      error: 'Not Found',
+      statusCode: 404,
+    });
+  });
 
   return app;
 }
