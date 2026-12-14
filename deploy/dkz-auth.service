@@ -13,7 +13,7 @@ Environment=DKZ_AUTH_ISSUER=https://accounts.dkz12345.com
 Environment=DKZ_AUTH_COOKIE_DOMAIN=.dkz12345.com
 Environment=DKZ_AUTH_COOKIE_SECURE=true
 Environment=DKZ_AUTH_DATA_DIR=/home/leo/dkz-auth/data
-ExecStart=/home/leo/.nvm/versions/node/v22.14.0/bin/node /home/leo/dkz-auth/dist/server/index.js
+ExecStart=/usr/bin/node /home/leo/dkz-auth/dist/server/index.js
 Restart=on-failure
 RestartSec=3
 

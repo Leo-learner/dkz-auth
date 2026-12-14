@@ -4,6 +4,7 @@ import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import rateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -138,6 +139,7 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
 
   // Health & public key discovery
   app.get('/api/health', async () => ({ ok: true, issuer }));
+  app.get('/healthz', async () => ({ ok: true, issuer }));
 
   app.get('/.well-known/jwks.json', async (_req, reply) => {
     reply.header('Cache-Control', 'public, max-age=300');
@@ -374,8 +376,11 @@ export async function buildApp(config: AppConfig): Promise<FastifyInstance> {
     return { ok: true };
   });
 
-  // Static portal UI
-  const publicDir = path.resolve(__dirname, '../public');
+  // Static portal UI (works both from server/ via tsx and dist/server/ via node)
+  const devPublicDir = path.resolve(__dirname, '../public');
+  const publicDir = fs.existsSync(devPublicDir)
+    ? devPublicDir
+    : path.resolve(__dirname, '../../public');
   await app.register(fastifyStatic, {
     root: publicDir,
     prefix: '/',
